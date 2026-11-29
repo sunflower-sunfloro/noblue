@@ -1,16 +1,164 @@
 # noblue
 
-noblue takes the blue out of your screen, on Linux with X11.
+## What noblue does
 
-White shows as bright yellow. Blue shows as black. Every other color
-keeps its red and green.
+noblue takes the blue out of your screen. It runs on Linux, with X11.
+(X11, or X for short, is one of the two systems that control what a
+Linux screen shows. The other is Wayland.)
 
-It works underneath every program, at the graphics card. So nothing a
-program draws can bring blue back.
+With noblue on, white shows as bright yellow, and blue shows as black.
+Every other color keeps its red and green, so text stays bright and
+sharp. noblue works underneath every program, at the graphics card.
+So nothing a program draws can bring blue back.
 
-Night lights and color filters only turn blue down, and they dim green
-as well. noblue turns blue off and leaves green at full strength, so
-text stays bright and sharp.
+## What you need
+
+**Linux, with X11**, not Wayland. To see which one you have, open a
+terminal. (A terminal is a window where you type commands. Look for
+Terminal or Konsole among your programs.) Type this, and press Enter:
+
+    echo $XDG_SESSION_TYPE
+
+If it says `x11`, noblue can work for you. If it says `wayland`, it
+cannot. Some login screens let you choose an X11 session (often named
+"X11" or "Xorg") before you log in. If it says `tty`, open a terminal
+from your desktop's own menu, and try again. If it prints nothing, you
+most likely have X11.
+
+**A 64-bit PC**, with an Intel or AMD chip (not ARM, like a Raspberry Pi).
+
+## Getting it
+
+1. Download the file named `noblue` from the
+   [release page](../../releases/latest). It is the program itself.
+2. Your browser probably saved it in your Downloads folder. Move it to
+   your home folder: the folder named after you, which holds Downloads.
+3. Let it run. In a terminal, type this, and press Enter. (`~` is
+   short for your home folder.)
+
+       chmod +x ~/noblue
+
+To see which noblue you have, type `~/noblue version`. It prints a line
+like `noblue: version 1.2`.
+
+To replace an older noblue, stop its watch first (the `pkill` line
+under "Turning it off"). Then do steps 1 to 3 again, and log out and
+in again.
+
+## Trying it once
+
+Open a terminal, type `~/noblue`, and press Enter. White on your
+screen turns yellow, and noblue prints a line like this:
+
+    noblue: 1 screen, 0 with no color table, blue at most 0
+
+That line means it worked. The blue stays out until something changes
+it, like a screen being plugged in, or until you log out.
+
+To keep it out, type `~/noblue watch` instead. The watch sets the
+colors again each second, and whenever a screen changes. To stop it,
+press Ctrl+C in its window (hold Ctrl, and press C), or close the
+window. Stopping it does not bring blue back.
+
+## Starting it at every login
+
+Copy this whole line (it is one long line). Paste it into a terminal
+with Ctrl+Shift+V, as it is, changing nothing in it, and press Enter.
+It expects noblue in your home folder.
+
+    mkdir -p ~/.config/autostart && printf '[Desktop Entry]\nType=Application\nName=noblue\nExec=/bin/sh -c "cd && exec ./noblue watch >> noblue.txt"\n' > ~/.config/autostart/noblue.desktop
+
+It makes a file named noblue.desktop in ~/.config/autostart, the folder
+of programs your desktop starts when you log in. What the watch says
+goes in the file noblue.txt, in your home folder. Log out and in again
+to start it. Running the line again does no harm.
+
+**Use that start-up folder, and nothing else.** Do not put noblue in
+`~/.xprofile`, or in the login screen's own settings, like LightDM's
+`display-setup-script`. You could be unable to log in.
+
+## Checking it works
+
+- Look at the screen. White should look yellow.
+- Type `pgrep -a noblue` and press Enter. A line ending in "noblue
+  watch" means the watch is running.
+- Type `cat ~/noblue.txt` and press Enter. The last line should be
+  like the one under "Trying it once".
+
+That line is a pass: 1 screen or more, 0 with no color table, and blue
+at most 0. Any other line is a fail, and says why. For example, "blue
+at most 40000" means some blue is still there, maybe from a night
+light. (The number runs from 0, no blue, to 65535, full blue.)
+The watch prints a line only when what it finds changes. So the pass
+line again, on its own, means the blue is gone again.
+
+## Turning it off
+
+Type these two lines in a terminal, each followed by Enter:
+
+    pkill -x noblue
+    ~/noblue off
+
+The first stops the watch. The second puts blue back. Stop the watch
+first, or it takes the blue out again within a second.
+
+For good, also delete the start-up file, and then log out and in:
+
+    rm ~/.config/autostart/noblue.desktop
+
+A color profile loaded before noblue is not brought back by `noblue
+off`. Load it again.
+
+## What noblue cannot do
+
+Please read these before you rely on noblue.
+
+- **Before you log in:** the start-up screens, the boot menu, the login
+  screen and the text consoles (Ctrl+Alt+F3) are not covered.
+- **Other sessions** ("Switch user"), and lock screens that some
+  desktops show through the login screen: not covered.
+- **Wayland:** not covered. noblue works only with X11.
+- **Over the network:** not covered. A desktop shown on another
+  computer (like Xvnc or xrdp) can keep blue, even with a pass line.
+- **NVIDIA's own driver:** not tried. The check may fail, blue or not.
+- **Laptops with two graphics cards:** not tried. noblue leaves a
+  sleeping card alone, but if that fails, the watch may keep it awake,
+  which uses up the battery faster.
+- **The monitor's own messages and menus** may flash blue. Many
+  monitors can turn their messages off.
+- **A sleeping monitor** gives a fail line until it wakes.
+- **The mouse pointer and video, on some older cards,** can keep their
+  blue. Look at a white pointer to check.
+- **HDMI** may glow faintly in every color, blue too. Set the card or
+  the screen to full range. On Intel cards, this sets the card until
+  you log out (in place of HDMI-1, put a name that `xrandr` lists):
+
+      xrandr --output HDMI-1 --set "Broadcast RGB" "Full"
+- **Some TVs** can show a trace of blue, a level or two out of 255.
+- **A night light** can bring blue back for a moment, until the watch
+  takes it out again. A night light may be left on, as a fallback.
+- **A screen just plugged in or turned on** can show blue for a
+  moment, until the watch sets its colors.
+- **The screen's own light:** an LCD's backlight can leak a little blue.
+- **Older Linux (before about 5.8):** rarely, the screen can stay
+  black when you switch back from a text console.
+- **Screenshots** still show blue. Look at the screen itself.
+
+## For programmers
+
+noblue is one file of fasmg source (fasmg is the flat assembler g). To
+build it (INCLUDE tells fasmg where its x86 package is):
+
+    INCLUDE=/path/to/fasmg/packages/x86/include fasmg noblue.asm noblue
+    chmod +x noblue
+
+To run the tests, from noblue's folder, with fasmg and INCLUDE set as
+for building:
+
+    python3 -I tests/noblue.py
+
+A pass ends "142 checks, 0 failed". The tests need a Linux feature
+named ptrace, which some containers forbid.
 
 ## Where noblue lives now
 
@@ -20,126 +168,6 @@ bug reports, or to say how noblue worked for you, please post in the
 flat assembler forum's noblue thread:
 https://board.flatassembler.net/topic.php?t=24444. Where noblue goes
 next will be posted there too.
-
-## How it works
-
-Your graphics card has a color table for each screen. It is the card's
-last step before the picture goes to the screen. noblue sets every
-table so that red and green display as they are, and blue is always 0.
-
-It does this in two steps.
-
-1. It asks X, the window system, to set the tables.
-2. It checks. X can say "done" when nothing was done. So noblue then
-   asks Linux, which runs the card, what is really in each table.
-
-The check passes only if every screen that is on has a table, with
-blue 0 from top to bottom.
-
-## Using it
-
-    noblue          set the tables once, and check them
-    noblue watch    keep going: set and check again every second, and
-                    whenever a screen changes
-    noblue off      put blue back
-
-noblue prints what it found, like this:
-
-    noblue: 1 screen, 0 with no color table, blue at most 0
-
-That line is a pass: 1 screen or more, 0 with no color table, and blue
-at most 0. Anything else is a fail, and the line says why.
-
-For scripts: noblue answers 0 for a pass, and 1 for anything else.
-
-`noblue watch` prints a line only when what it finds changes. It keeps
-setting the tables even after a check fails, and ends only when X ends.
-
-`noblue off` sets plain tables. If a color calibration was loaded
-before noblue, it is not brought back: load it again.
-
-## Starting it when you log in
-
-Most desktops start the programs listed in the folder
-`~/.config/autostart`. Put a file there named `noblue.desktop`, with
-these lines, and the real path to noblue in the last one:
-
-    [Desktop Entry]
-    Type=Application
-    Name=noblue
-    Exec=/path/to/noblue watch
-
-Write the path out in full, starting with `/`. The short forms `~` and
-`$HOME` may not be filled in there, and then noblue does not start.
-
-Use the start-up folder, and nothing else. Do not put noblue in a file
-the desktop runs and waits for, like `~/.xprofile`, or in the login
-screen's own settings, like LightDM's `display-setup-script`. noblue
-watch never ends, so the desktop or the login screen would wait for it
-forever. And plain noblue answers 1 when its check fails, which can
-make the login screen stop and start again without end.
-
-## Building
-
-noblue is one file of fasmg source (fasmg is the flat assembler g). It
-uses no libraries, so the built program runs on any 64-bit PC Linux
-with X11.
-
-    INCLUDE=/path/to/fasmg/packages/x86/include fasmg noblue.asm noblue
-    chmod +x noblue
-
-The first line builds it. INCLUDE tells fasmg where its x86 package
-is: the add-on that knows the PC chip's instructions, and the shape of
-a Linux program. The second line marks the built file as a program;
-fasmg does not.
-
-## Limits
-
-noblue turns off the blue signal to the screen. Please read these
-before you rely on it.
-
-- The light itself. An LCD's backlight can still leak a little blue
-  through closed pixels. noblue cannot change that. Polyimide tape
-  over the screen can cut it down; no promise about how its removal
-  will go.
-- X11 only. Wayland is not covered.
-- Your own session only. Run noblue inside your X session, on the
-  computer itself, not over the network.
-- Before you log in. The computer's start-up screens, the boot menu,
-  the login screen and the text consoles (Ctrl+Alt+F3 and the like)
-  are not covered.
-- The mouse pointer and video, on some older cards. They can be drawn
-  after the color table, and keep their blue. Look at a white pointer
-  to check.
-- HDMI. Some cards send black as level 16, not 0. A screen that
-  expects 0 then shows a faint glow in every color, blue too. Set the
-  card or the screen to full range. On Intel cards, this command sets
-  the card. In place of HDMI-1, put your output's name, which plain
-  `xrandr` lists. It lasts until you log out.
-
-      xrandr --output HDMI-1 --set "Broadcast RGB" "Full"
-- Some TVs. They are sent colors in another form (YCbCr), made after
-  the color table. The TV turns them back, and its rounding can leave
-  a trace of blue, a level or two out of 255.
-- Night lights. A night light, or anything else that sets the same
-  tables, can put blue back. Turn it off. `noblue watch` sets the
-  tables again within a second, but a moment of blue can show first.
-- Screenshots. A screenshot still shows blue, because it is taken
-  before the color table. Look at the screen itself, or photograph it.
-
-## Tests
-
-`tests/noblue.py` plays the part of X and of the graphics cards, and
-checks what noblue does with each: right answers, wrong ones, and
-answers twisted on purpose. Run it from noblue's folder, with fasmg
-and INCLUDE set as for building:
-
-    python3 -I tests/noblue.py
-
-A pass ends "81 checks, 0 failed". The stand-in cards need a Linux
-feature named ptrace, which some containers forbid.
-
-On real hardware, under X11: one screen, blue 0, Linux's check passed.
 
 ## License
 
