@@ -30,7 +30,8 @@ most likely have X11.
 ## Getting it
 
 1. Download the file named `noblue` from the
-   [release page](../../releases/latest). It is the program itself.
+   [release page](https://code.freelygive.faith/charitas/noblue/releases/latest).
+   It is the program itself.
 2. Your browser probably saved it in your Downloads folder. Move it to
    your home folder: the folder named after you, which holds Downloads.
 3. Let it run. In a terminal, type this, and press Enter. (`~` is
@@ -162,12 +163,12 @@ named ptrace, which some containers forbid.
 
 ## Where noblue lives now
 
-This GitHub copy of noblue gets no updates after January 5, 2027. Its
-maker is moving away from GitHub, which Microsoft owns. For questions,
-bug reports, or to say how noblue worked for you, please post in the
-flat assembler forum's noblue thread:
-https://board.flatassembler.net/topic.php?t=24444. Where noblue goes
-next will be posted there too.
+noblue now lives at https://code.freelygive.faith/charitas/noblue
+
+The copy on GitHub gets no updates after January 5, 2027.
+
+To report a problem, or to say how noblue worked for you, write to
+charitas@freelygive.faith.
 
 ## License
 
